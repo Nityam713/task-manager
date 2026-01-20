@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: task-manager-config
+  labels:
+    app: task-manager
+data:
+  application.properties: |
+    spring.application.name=task-manager-backend
+    server.port=8080
+    spring.datasource.url=jdbc:h2:file:/data/taskdb
+    spring.jpa.hibernate.ddl-auto=update
+    management.endpoints.web.exposure.include=health,info,metrics
+    management.endpoint.health.show-details=always
+

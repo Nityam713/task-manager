@@ -1,0 +1,15 @@
+# Docker ignore file
+node_modules/
+target/
+dist/
+.git/
+.gitignore
+*.md
+.vscode/
+.idea/
+*.iml
+*.log
+.env
+coverage/
+.nyc_output/
+

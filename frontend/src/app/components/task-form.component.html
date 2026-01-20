@@ -1,0 +1,74 @@
+<form (ngSubmit)="onSubmit()">
+  <div class="form-group">
+    <label for="title">Title *</label>
+    <input 
+      type="text" 
+      id="title" 
+      [(ngModel)]="formData.title" 
+      name="title"
+      required
+      placeholder="Enter a descriptive task title"
+      autofocus>
+  </div>
+
+  <div class="form-group">
+    <label for="description">Description</label>
+    <textarea 
+      id="description" 
+      [(ngModel)]="formData.description" 
+      name="description"
+      placeholder="Add details, notes, or context for this task..."></textarea>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select 
+        id="status" 
+        [(ngModel)]="formData.status" 
+        name="status">
+        <option *ngFor="let status of statuses" [value]="status">
+          {{ status.replace('_', ' ') }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="priority">Priority</label>
+      <select 
+        id="priority" 
+        [(ngModel)]="formData.priority" 
+        name="priority">
+        <option *ngFor="let priority of priorities" [value]="priority">
+          {{ priority }}
+        </option>
+      </select>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="dueDate">Due Date</label>
+    <input 
+      type="datetime-local" 
+      id="dueDate" 
+      [(ngModel)]="formData.dueDate" 
+      name="dueDate"
+      placeholder="Select due date and time">
+  </div>
+
+  <div class="error" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 3px dashed var(--charcoal);">
+    <button type="button" class="btn btn-secondary" (click)="onCancel()">
+      <span>✕</span> Cancel
+    </button>
+    <button type="submit" class="btn btn-primary">
+      <span *ngIf="task">✓</span>
+      <span *ngIf="!task">✎</span>
+      {{ task ? 'Update Task' : 'Create Task' }}
+    </button>
+  </div>
+</form>
+
