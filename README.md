@@ -2,17 +2,34 @@
 
 A comprehensive full-stack Task Manager application built with Spring Boot (Java) and Angular, featuring complete CI/CD pipeline, Docker containerization, Kubernetes deployment, and DevOps best practices.
 
+## 📖 Quick Reference
+
+**Want to get started quickly?** Follow these steps in order:
+
+1. **Install Prerequisites** → See "Step 1: Install Prerequisites"
+2. **Clone Repository** → See "Step 2: Clone the Repository"
+3. **Run Backend** → See "Step 3: Build and Run Backend"
+4. **Run Frontend** → See "Step 4: Build and Run Frontend"
+5. **Access Application** → See "Step 5: Access the Application"
+
+**Prefer Docker?** → Jump to "Running with Docker" section
+
+**Want Kubernetes?** → Jump to "Kubernetes Deployment" section
+
+---
+
 ## 🎯 Project Overview
 
 This project demonstrates end-to-end DevOps practices including:
 - **Full-Stack Application**: Spring Boot REST API + Angular Frontend
 - **CI/CD Pipeline**: GitHub Actions with automated testing and deployment
 - **Containerization**: Multi-stage Docker builds
-- **Orchestration**: Kubernetes deployment manifests
+- **Orchestration**: Kubernetes deployment manifests (EKS/Minikube)
 - **Code Quality**: SonarQube integration
 - **Security**: Container scanning with Trivy
-- **Monitoring**: Health checks and metrics
-- **Artifact Management**: Docker registry integration
+- **Monitoring**: Health checks, metrics, Prometheus, and Grafana
+- **Artifact Management**: Docker registry and Nexus/Artifactory integration
+- **Infrastructure as Code**: Terraform for AWS cloud resources (VPC, EC2, S3)
 
 ## 📋 Features
 
@@ -31,11 +48,14 @@ This project demonstrates end-to-end DevOps practices including:
 - ✅ Unit and integration tests
 - ✅ Static code analysis (SonarQube)
 - ✅ Docker multi-stage builds
-- ✅ Kubernetes deployment
+- ✅ Kubernetes deployment (EKS/Minikube)
 - ✅ Health checks and probes
 - ✅ Security scanning
 - ✅ Automated versioning
 - ✅ Release management
+- ✅ Infrastructure as Code (Terraform)
+- ✅ Monitoring and observability (Prometheus, Grafana)
+- ✅ Artifact repository integration (Nexus/Artifactory)
 
 ## 🏗️ Architecture
 
@@ -57,152 +77,165 @@ This project demonstrates end-to-end DevOps practices including:
 └─────────────────────────────────────────────────┘
 ```
 
-## 🚀 Quick Start
+## 🚀 Quick Start Guide
 
-### Prerequisites
+This guide will help you set up and run the Task Manager application on **Mac**, **Windows**, or **Ubuntu/Linux**.
 
-- **Java 17** (JDK)
-- **Maven 3.9+**
-- **Node.js 20+** and **npm**
-- **Docker** (for containerization)
-- **Kubernetes** (Minikube or EKS) - Optional for local testing
-- **Git**
+### Step 1: Install Prerequisites
 
-### Local Development Setup
+**Required:**
+- **Git**: `brew install git` (Mac) | Download from git-scm.com (Windows) | `sudo apt install git` (Linux)
+- **Java 17**: `brew install openjdk@17` (Mac) | Download from adoptium.net (Windows) | `sudo apt install openjdk-17-jdk` (Linux)
+- **Maven**: `brew install maven` (Mac) | Download from maven.apache.org (Windows) | `sudo apt install maven` (Linux)
+- **Node.js 20+**: `brew install node@20` (Mac) | Download from nodejs.org (Windows) | `curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs` (Linux)
 
-#### 1. Clone the Repository
+**Optional:**
+- **Docker**: Download Docker Desktop (Mac/Windows) | `curl -fsSL https://get.docker.com -o get-docker.sh && sudo sh get-docker.sh` (Linux)
+
+**Verify:**
+```bash
+git --version && java -version && mvn -version && node --version && npm --version
+```
+
+---
+
+### Step 2: Clone Repository
 
 ```bash
 git clone https://github.com/<your-username>/capstone.git
 cd capstone
 ```
 
-#### 2. Backend Setup
+---
+
+### Step 3: Run Backend
 
 ```bash
-# Navigate to backend directory
 cd backend
-
-# Build the project
 mvn clean install
-
-# Run the application
 mvn spring-boot:run
-
-# Backend will be available at http://localhost:8080
-# API Documentation: http://localhost:8080/api/tasks
-# H2 Console: http://localhost:8080/h2-console
 ```
 
-#### 3. Frontend Setup
+**Verify:** Open http://localhost:8080/actuator/health (should show `{"status":"UP"}`)
+
+---
+
+### Step 4: Run Frontend
+
+**Open a new terminal** (keep backend running):
 
 ```bash
-# Navigate to frontend directory (in a new terminal)
 cd frontend
-
-# Install dependencies
 npm install
-
-# Start development server
 npm start
-
-# Frontend will be available at http://localhost:4200
 ```
 
-#### 4. Access the Application
+**Wait for:** `Angular Live Development Server is listening on localhost:4200`
+
+---
+
+### Step 5: Access Application
 
 - **Frontend**: http://localhost:4200
 - **Backend API**: http://localhost:8080/api/tasks
-- **Health Check**: http://localhost:8080/actuator/health
-- **H2 Console**: http://localhost:8080/h2-console
+- **Health**: http://localhost:8080/actuator/health
+- **H2 Console**: http://localhost:8080/h2-console (JDBC: `jdbc:h2:mem:taskdb`, User: `sa`, Password: empty)
 
-## 🐳 Docker Build and Run
+**Stop:** Press `Ctrl + C` in both terminals
 
-### Build Docker Image
+---
+
+### Troubleshooting
+
+**Port in use:**
+- Mac/Linux: `lsof -i :8080` then `kill -9 <PID>`
+- Windows: `netstat -ano | findstr :8080` then `taskkill /PID <PID> /F`
+- Or change port in `backend/src/main/resources/application.properties`: `server.port=8081`
+
+**Build fails:**
+- Maven: `rm -rf ~/.m2/repository` (Mac/Linux) or delete `C:\Users\<username>\.m2\repository` (Windows)
+- npm: `rm -rf node_modules package-lock.json && npm install`
+
+## 🐳 Running with Docker
+
+**Prerequisites:** Docker Desktop (Mac/Windows) or Docker installed (Linux)
 
 ```bash
-# Build the Docker image
+# Build image
 docker build -f docker/Dockerfile -t task-manager:latest .
 
-# Or use docker-compose (if available)
-docker-compose build
-```
-
-### Run with Docker
-
-```bash
-# Run the container
+# Run container
 docker run -d -p 8080:8080 --name task-manager task-manager:latest
 
-# Check logs
+# View logs
 docker logs -f task-manager
 
-# Stop container
-docker stop task-manager
+# Stop and remove
+docker rm -f task-manager
 ```
 
-### Docker Compose (Optional)
+**Access:** http://localhost:8080
 
-Create `docker-compose.yml`:
+---
 
-```yaml
-version: '3.8'
-services:
-  task-manager:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    ports:
-      - "8080:8080"
-    environment:
-      - SPRING_PROFILES_ACTIVE=production
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
-      interval: 30s
-      timeout: 3s
-      retries: 3
-```
+## 🐳 Docker Compose
 
-Run with:
 ```bash
+# Start
 docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop
+docker-compose down
+
+# Rebuild
+docker-compose up -d --build
 ```
 
 ## ☸️ Kubernetes Deployment
 
-### Prerequisites
+**Install:**
+- **kubectl**: `brew install kubectl` (Mac) | Download from kubernetes.io (Windows) | `curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl` (Linux)
+- **Minikube**: `brew install minikube` (Mac) | Download from minikube.sigs.k8s.io (Windows) | `curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64 && sudo install minikube-linux-amd64 /usr/local/bin/minikube` (Linux)
 
-- Kubernetes cluster (Minikube, EKS, or local cluster)
-- `kubectl` configured
-
-### Deploy to Kubernetes
+**Deploy:**
 
 ```bash
-# Apply all Kubernetes manifests
+# Start Minikube
+minikube start
+
+# Build image (using Minikube's Docker)
+eval $(minikube docker-env)
+docker build -f docker/Dockerfile -t task-manager:latest .
+
+# Deploy
 kubectl apply -f kubernetes/
 
-# Check deployment status
-kubectl get deployments
+# Check status
 kubectl get pods
-kubectl get services
 
-# View logs
-kubectl logs -f deployment/task-manager
-
-# Access the application
-# If using Minikube:
+# Access
 minikube service task-manager-service
+# Or: kubectl port-forward service/task-manager-service 8080:80
 
-# Or port-forward:
-kubectl port-forward service/task-manager-service 8080:80
+# Cleanup
+kubectl delete -f kubernetes/
+minikube stop
 ```
 
-### Kubernetes Resources
+**Helm (Optional):**
+```bash
+brew install helm  # Mac
+helm install task-manager ./helm/task-manager
+```
 
-- **Deployment**: `kubernetes/deployment.yaml` - Manages pods and replicas
-- **Service**: `kubernetes/service.yaml` - Exposes the application
-- **ConfigMap**: `kubernetes/configmap.yaml` - Configuration
-- **Ingress**: `kubernetes/ingress.yaml` - External access (optional)
+**AWS EKS:**
+```bash
+aws eks update-kubeconfig --name <cluster-name> --region <region>
+kubectl apply -f kubernetes/
+```
 
 ## 🔄 CI/CD Pipeline
 
@@ -260,55 +293,35 @@ The project includes a comprehensive GitHub Actions CI/CD pipeline (`.github/wor
    - Go to GitHub → Actions tab
    - Watch the pipeline execute
 
-## 🧪 Testing
+## 🧪 Running Tests
 
-### Backend Tests
-
+**Backend:**
 ```bash
 cd backend
-
-# Run all tests
 mvn test
-
-# Run with coverage
-mvn test jacoco:report
-
-# View coverage report
-open target/site/jacoco/index.html
+mvn test jacoco:report  # Coverage report: target/site/jacoco/index.html
 ```
 
-### Frontend Tests
-
+**Frontend:**
 ```bash
 cd frontend
-
-# Run unit tests
-npm test
-
-# Run with coverage
-npm run test:coverage
-
-# Run e2e tests (if configured)
-npm run e2e
+npm test  # Interactive
+npm test -- --watch=false --browsers=ChromeHeadless  # Headless
+npm run test:coverage  # Coverage: coverage/index.html
 ```
 
 ## 📊 Code Quality
 
-### SonarQube Integration
+**SonarQube:**
+1. Create account at https://sonarcloud.io
+2. Get token: User → My Account → Security
+3. Add to GitHub Secrets: `SONAR_TOKEN`
+4. Pipeline runs automatically on push
 
-1. **Create SonarCloud Account** (free for public repos)
-2. **Get Sonar Token**
-3. **Add to GitHub Secrets**: `SONAR_TOKEN`
-4. **Pipeline will automatically run analysis**
-
-### Manual SonarQube Scan
-
+**Manual scan:**
 ```bash
 cd backend
-mvn sonar:sonar \
-  -Dsonar.projectKey=task-manager \
-  -Dsonar.host.url=https://sonarcloud.io \
-  -Dsonar.login=YOUR_TOKEN
+mvn sonar:sonar -Dsonar.projectKey=task-manager -Dsonar.host.url=https://sonarcloud.io -Dsonar.login=YOUR_TOKEN
 ```
 
 ## 📦 Artifact Management
@@ -325,6 +338,14 @@ Images are automatically pushed to Docker Hub during CI/CD:
 JAR files are stored as GitHub Actions artifacts:
 - Downloadable from workflow runs
 - Retention: 7 days (configurable)
+
+### Nexus/Artifactory Integration
+
+For enterprise artifact management, the project supports integration with:
+- **Nexus Repository**: Store Maven artifacts and Docker images
+- **JFrog Artifactory**: Centralized artifact repository
+- Configure in CI/CD pipeline to push artifacts to Nexus/Artifactory
+- Supports versioning, retention policies, and artifact promotion
 
 ## 🔐 Security
 
@@ -355,6 +376,14 @@ JAR files are stored as GitHub Actions artifacts:
 
 - **Liveness Probe**: Checks if app is running
 - **Readiness Probe**: Checks if app is ready to serve traffic
+
+### Prometheus & Grafana
+
+The application exposes metrics compatible with Prometheus:
+- **Prometheus**: Scrapes metrics from `/actuator/prometheus`
+- **Grafana**: Visualizes metrics and creates dashboards
+- Configure ServiceMonitor for Prometheus Operator
+- Set up Grafana dashboards for application monitoring and alerting
 
 ## 🎓 Learning Resources
 
@@ -392,10 +421,15 @@ JAR files are stored as GitHub Actions artifacts:
 
 ### DevOps
 - **Docker**
-- **Kubernetes**
+- **Kubernetes** (EKS/Minikube)
 - **GitHub Actions**
 - **SonarQube**
 - **Trivy**
+- **Terraform** (IaC)
+- **Helm** (Kubernetes package manager)
+- **Prometheus** (Monitoring)
+- **Grafana** (Visualization)
+- **Nexus/Artifactory** (Artifact repository)
 
 ## 📝 API Documentation
 
@@ -431,61 +465,23 @@ curl -X POST http://localhost:8080/api/tasks \
 
 ## 🐛 Troubleshooting
 
-### Backend Issues
-
-**Port already in use:**
-```bash
-# Change port in application.properties
-server.port=8081
-```
-
-**Database connection error:**
-- Check H2 console: http://localhost:8080/h2-console
-- JDBC URL: `jdbc:h2:mem:taskdb`
-
-### Frontend Issues
-
-**Cannot connect to backend:**
-- Check backend is running on port 8080
-- Update `apiUrl` in `task.service.ts` if needed
-- Check CORS configuration
-
-**Build errors:**
-```bash
-# Clear cache and reinstall
-rm -rf node_modules package-lock.json
-npm install
-```
-
-### Docker Issues
+**Port in use:**
+- Mac/Linux: `lsof -i :8080` → `kill -9 <PID>`
+- Windows: `netstat -ano | findstr :8080` → `taskkill /PID <PID> /F`
+- Or change port: `server.port=8081` in `application.properties`
 
 **Build fails:**
-- Check Docker daemon is running
-- Ensure sufficient disk space
-- Review Dockerfile syntax
+- Maven: Clear cache `~/.m2/repository` (Mac/Linux) or `C:\Users\<username>\.m2\repository` (Windows)
+- npm: `rm -rf node_modules package-lock.json && npm install`
 
-**Container won't start:**
-```bash
-# Check logs
-docker logs task-manager
+**Docker:**
+- Ensure Docker Desktop is running (Mac/Windows)
+- Linux: `sudo systemctl start docker` and `sudo usermod -aG docker $USER` (logout/login)
 
-# Check health
-docker inspect task-manager
-```
-
-### Kubernetes Issues
-
-**Pods not starting:**
-```bash
-# Check pod status
-kubectl describe pod <pod-name>
-
-# Check logs
-kubectl logs <pod-name>
-
-# Check events
-kubectl get events
-```
+**Kubernetes:**
+- Check connection: `kubectl cluster-info`
+- Pods not starting: `kubectl describe pod <pod-name>`
+- Image pull errors: Use Minikube's Docker `eval $(minikube docker-env)`
 
 ## 📚 Project Structure
 
@@ -510,11 +506,33 @@ task-manager/
 │   ├── service.yaml
 │   ├── configmap.yaml
 │   └── ingress.yaml
+├── terraform/              # Terraform IaC (optional)
+│   └── *.tf               # Infrastructure definitions
+├── helm/                   # Helm charts (optional)
+│   └── task-manager/      # Helm chart templates
 ├── .github/
 │   └── workflows/
 │       └── ci-cd.yml       # CI/CD pipeline
 └── README.md               # This file
 ```
+
+## ☁️ Infrastructure as Code (Terraform)
+
+**Install:**
+- **Terraform**: `brew install terraform` (Mac) | Download from terraform.io (Windows) | `curl -fsSL https://apt.releases.hashicorp.com/gpg | sudo apt-key add - && sudo apt-add-repository "deb [arch=amd64] https://apt.releases.hashicorp.com $(lsb_release -cs) main" && sudo apt update && sudo apt install terraform` (Linux)
+- **AWS CLI**: `brew install awscli` (Mac) | Download from aws.amazon.com/cli (Windows) | `sudo apt install awscli` (Linux)
+
+**Usage:**
+```bash
+cd terraform/
+aws configure  # Set AWS credentials
+terraform init
+terraform plan
+terraform apply  # Type 'yes' to confirm
+terraform destroy  # Cleanup
+```
+
+**Resources:** VPC, EC2, S3, EKS, Security Groups, Load Balancers
 
 ## 🚧 Future Enhancements
 
